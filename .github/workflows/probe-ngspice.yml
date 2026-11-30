@@ -39,7 +39,7 @@ jobs:
       working-directory: app/backend
       run: |
         PY=$(uv python find --managed-python 3.12)
-        LIB=$(ls ../../rt/python/lib/*ngspice*.dylib ../../rt/python/lib/ngspice.dll 2>/dev/null | head -1)
+        LIB=$(find ../../rt/python/lib -maxdepth 1 \( -name "libngspice.0.dylib" -o -name "ngspice.dll" \) | head -1)
         echo "library: $LIB"
         if [ "$RUNNER_OS" = "macOS" ]; then otool -L "$LIB"; otool -D "$LIB"; fi
         VERONICA_NGSPICE="$LIB" "$PY" -c "
