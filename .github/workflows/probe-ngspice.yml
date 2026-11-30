@@ -1,0 +1,50 @@
+# Temporary: builds only ngspice's shared library (public source) from the app's build script, and loads it.
+name: Probe the ngspice build
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        default: release/bundle-ngspice
+        required: true
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel, windows-latest]
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+    - name: Get the app's build script (read-only token)
+      env:
+        TOKEN: ${{ secrets.HARNESS_READ_TOKEN }}
+        REF: ${{ inputs.ref }}
+      run: |
+        git init -q app
+        git -C app fetch -q --depth=1 "https://x-access-token:${TOKEN}@github.com/AdetayoKalejaiye/veronica-harness.git" "$REF"
+        git -C app -c advice.detachedHead=false checkout -q FETCH_HEAD
+    - uses: astral-sh/setup-uv@v6
+    - name: Build ngspice into a stand-in runtime
+      working-directory: app
+      run: |
+        uv python install 3.12
+        PY=$(uv python find --managed-python 3.12)
+        mkdir -p ../rt/python/bin
+        if [ "$RUNNER_OS" = "Windows" ]; then cp "$PY" ../rt/python/python.exe; else ln -s "$PY" ../rt/python/bin/python3; fi
+        "$PY" scripts/release/build-ngspice.py ../rt
+        ls -la ../rt/python/lib ../rt/licenses
+    - name: Load it and solve a divider
+      working-directory: app/backend
+      run: |
+        PY=$(uv python find --managed-python 3.12)
+        LIB=$(ls ../../rt/python/lib/*ngspice*.dylib ../../rt/python/lib/ngspice.dll 2>/dev/null | head -1)
+        echo "library: $LIB"
+        if [ "$RUNNER_OS" = "macOS" ]; then otool -L "$LIB"; otool -D "$LIB"; fi
+        VERONICA_NGSPICE="$LIB" "$PY" -c "
+        from veronica_engine.electrical import ngspice
+        with ngspice.Circuit(['* probe', 'v1 a 0 dc 6', 'r1 a b 1', 'r2 b 0 2', '.end'], 1e-3) as c:
+            c.advance(1e-3); v = c.node('b')
+        print('divider', v, 'from', ngspice.location()); assert abs(v - 4) < 1e-6
+        "
