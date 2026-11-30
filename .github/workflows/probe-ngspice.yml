@@ -1,0 +1,26 @@
+name: Probe ngspice downloads
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch and describe
+        run: |
+          set -u
+          base=https://downloads.sourceforge.net/project/ngspice/ng-spice-rework
+          for v in 47 46; do
+            for f in ngspice-$v.tar.gz ngspice-${v}_dll_64.7z ngspice-${v}_dll_64.zip ngspice-${v}_64.7z; do
+              if curl -fsSL --retry 3 -o "$f" "$base/$v/$f"; then
+                echo "FOUND $v/$f $(stat -c %s "$f") sha256=$(sha256sum "$f" | cut -d' ' -f1) sha1=$(sha1sum "$f" | cut -d' ' -f1)"
+              else
+                echo "missing $v/$f"; rm -f "$f"
+              fi
+            done
+          done
+          for f in *.7z; do
+            [ -e "$f" ] || continue
+            echo "== $f"; 7z l "$f" | tail -40
+            mkdir -p "x-$f" && 7z x -y -o"x-$f" "$f" > /dev/null
+            find "x-$f" -iname "*.dll" | while read d; do echo "-- $d"; objdump -p "$d" | grep "DLL Name" | sort -u; done
+          done
+          for f in *.tar.gz; do echo "== $f"; tar tzf "$f" | grep -E "COPYING|configure$" | head; done
