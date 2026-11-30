@@ -23,6 +23,13 @@ SOURCES = [
     ("casadi-3.8.2", "casadi/casadi", "a5852c23b2100296cee23b81227fcaa3bef43f04", "3.8.2"),
 ]
 
+# Release archives that aren't on GitHub: (name, url, sha256, release). Pinned by hash.
+NGSPICE = "47"
+ARCHIVES = [
+    (f"ngspice-{NGSPICE}", f"https://downloads.sourceforge.net/project/ngspice/ng-spice-rework/{NGSPICE}/ngspice-{NGSPICE}.tar.gz",
+     "894e649651f1838a14095e5a5439e7d3aa63e87ede14d283173fda4fcdef675f", f"ngspice-{NGSPICE}"),
+]
+
 
 def build():
     archive = io.BytesIO()
@@ -44,8 +51,18 @@ def build():
                              "release": release, "url": url, "bytes": len(data),
                              "sha256": hashlib.sha256(data).hexdigest()})
             print(f"Collected {name}: {len(data)} bytes", flush=True)
+        for name, url, digest, release in ARCHIVES:
+            request = urllib.request.Request(url, headers={"User-Agent": "Veronica-source-release"})
+            with urllib.request.urlopen(request, timeout=180) as response:
+                data = response.read()
+            if hashlib.sha256(data).hexdigest() != digest:
+                raise RuntimeError(f"{name}: the downloaded archive doesn't match its pinned SHA-256.")
+            filename = f"{name}.tar.gz"
+            bundle.writestr(filename, data)
+            manifest.append({"file": filename, "release": release, "url": url, "bytes": len(data), "sha256": digest})
+            print(f"Collected {name}: {len(data)} bytes", flush=True)
         bundle.writestr("SOURCES.json", json.dumps(manifest, indent=2) + "\n")
-        bundle.writestr("README.txt", """Corresponding unmodified library sources for Veronica desktop 0.1.0.
+        bundle.writestr("README.txt", """Corresponding unmodified library sources for Veronica desktop.
 
 The original upstream archives include their licenses, build systems and build
 instructions. SOURCES.json records immutable commits, release tags and hashes.
@@ -55,6 +72,8 @@ GitHub's generated tar archives. Both NLopt versions are supplied because the
 Intel Mac compatibility profile uses 2.9.1 and other platforms use 2.11.0.
 Netgen and OCP each use OCCT 7.8.1. The OCP post1 wheel is a packaging revision
 of the 7.8.1.1 binding. CasADi is supplied at its installed 3.8.2 release.
+ngspice 47 is the release archive the bundled circuit simulator library is built
+from, unmodified (Modified BSD, with numparam under the LGPL).
 
 Runtime manifests and installed distribution metadata identify the libraries
 actually installed for each platform. ENGINE-LIBRARIES.md in the app explains

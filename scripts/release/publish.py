@@ -26,7 +26,7 @@ import urllib.parse
 import urllib.request
 import zipfile
 
-from source_bundle import build
+from source_bundle import NGSPICE, build
 
 REPO = os.environ.get("GITHUB_REPOSITORY", "AdetayoKalejaiye/veronicadownloads")
 TAG = os.environ.get("RELEASE_TAG", "v0.1.0")
@@ -210,8 +210,10 @@ def main():
                 relocation = package.read(member(package, "native-library-relocation.py"))
                 if manifest["commit"] != transfer["commit"] or manifest["dependencies"].get("netgen-mesher") != "6.2.2608" or "gmsh" in manifest["dependencies"]:
                     raise RuntimeError(f"{platform}: unexpected native runtime library provenance.")
-                if not all(check.get(name) is True for name in ("cad", "contact", "structural", "constraints")):
+                if not all(check.get(name) is True for name in ("cad", "contact", "structural", "constraints", "circuit")):
                     raise RuntimeError(f"{platform}: packaged engineering smoke checks failed.")
+                if manifest.get("ngspice") != [NGSPICE]:
+                    raise RuntimeError(f"{platform}: the circuit simulator isn't ngspice {NGSPICE}.")
                 link_check = json.loads(linkage)
                 if platform.startswith("macos") and (link_check.get("check") != "dylib_and_rpath_locations" or link_check.get("externalNativeLinks") != []):
                     raise RuntimeError(f"{platform}: Mac library-location audit did not pass.")
