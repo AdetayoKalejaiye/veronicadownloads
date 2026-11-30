@@ -1,0 +1,35 @@
+# Temporary: builds only the packaged engine runtime on Windows, output hidden as in the release build.
+name: Probe the Windows runtime build
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        default: release/bundle-ngspice
+        required: true
+jobs:
+  runtime:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: downloads
+    - name: Get the app's source (read-only token)
+      env:
+        TOKEN: ${{ secrets.HARNESS_READ_TOKEN }}
+        REF: ${{ inputs.ref }}
+      run: |
+        git init -q app
+        git -C app fetch -q --depth=1 "https://x-access-token:${TOKEN}@github.com/AdetayoKalejaiye/veronica-harness.git" "$REF"
+        git -C app -c advice.detachedHead=false checkout -q FETCH_HEAD
+    - uses: astral-sh/setup-uv@v6
+      with:
+        enable-cache: true
+        cache-dependency-glob: app/backend/uv.lock
+    - name: Build complete native Python engineering runtime
+      run: uv run --no-project --python 3.12 python scripts/release/build-runtime.py --profile standard
+      working-directory: app
+      shell: bash --noprofile --norc ../downloads/scripts/release/quiet.sh {0}
