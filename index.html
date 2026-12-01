@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a1218" />
+    <title>Veronica for Quest</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a1218'/%3E%3Cpath d='M8 9l8 15 8-15' stroke='%235fd3f0' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <script type="module" crossorigin src="./assets/index-ACNqAzZH.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D0TdFBkx.css">
+  </head>
+  <body>
+    <canvas id="view" aria-label="3D view of the design"></canvas>
+    <main id="landing">
+      <header>
+        <div class="mark">VERONICA</div>
+        <h1>Stand next to your design.</h1>
+        <p class="lede">
+          Real scale, its motion, how to build it and what Veronica checked — run by voice, a pinch,
+          or a nod.
+        </p>
+      </header>
+
+      <section class="card" id="design-card">
+        <div class="label">Design</div>
+        <div id="design-title">Loading…</div>
+        <div id="design-facts" class="dim"></div>
+        <div class="row">
+          <label class="file"
+            >Open a design file<input id="file" type="file" accept=".json,.gz,application/json"
+          /></label>
+          <button id="demo" class="link">Inspection arm (demo)</button>
+        </div>
+        <form id="url-form" class="row">
+          <input id="url" type="url" placeholder="…or a link to a .veronica-vr.json" />
+          <button type="submit">Open</button>
+        </form>
+      </section>
+
+      <section class="enter">
+        <button id="enter-ar" class="primary" disabled>
+          Mixed reality<span>on your real table</span>
+        </button>
+        <button id="enter-vr" class="primary" disabled>
+          VR workshop<span>a quiet bench, anywhere</span>
+        </button>
+        <button id="enter-flat" class="ghost">Preview on this screen</button>
+      </section>
+      <div id="xr-note" class="dim small"></div>
+
+      <section class="card voice-card">
+        <div class="row tight">
+          <button id="voice-on">Turn on voice</button>
+          <span class="dim small"
+            >Grant the microphone here first, so the headset doesn't ask mid-session.</span
+          >
+        </div>
+      </section>
+
+      <details class="card" id="settings">
+        <summary>Voice and sound</summary>
+        <label
+          >Listening
+          <select id="voice">
+            <option value="auto">Automatic (on-device first)</option>
+            <option value="on-device">On-device only (private, works on Quest)</option>
+            <option value="web-speech">Browser speech service</option>
+            <option value="off">Off — hands and head only</option>
+          </select>
+        </label>
+        <label class="check"
+          ><input id="read-aloud" type="checkbox" /> Read build steps aloud</label
+        >
+        <label class="check"
+          ><input id="sounds" type="checkbox" checked /> Soft sounds when heard</label
+        >
+        <p class="dim small">
+          On-device listening downloads a 41 MB speech model once, then works offline. Your voice
+          never leaves the headset. It only knows Veronica's commands — say “help” to see them.
+        </p>
+      </details>
+
+      <p id="status" class="status" role="status"></p>
+
+      <section class="card how" id="how">
+        <div class="label">Hands-free</div>
+        <ul>
+          <li><b>Look</b> at a part and say <i>“What is this?”</i></li>
+          <li>
+            <b>Say</b> <i>“Play”</i>, <i>“Explode”</i>, <i>“Build guide”</i>, <i>“Next”</i>,
+            <i>“Show checks”</i>, <i>“Make it huge”</i>
+          </li>
+          <li>
+            <b>Pinch</b> a part to select it; pinch and hold to move it; two hands to scale and turn
+          </li>
+          <li><b>Turn a palm up</b> for the menu; poke with your other hand</li>
+          <li><b>Nod</b> for yes, <b>shake</b> for no, whenever it asks</li>
+        </ul>
+        <div class="dim small">
+          Preview here: drag to orbit · click parts · Space play · E explode · B build · ←/→ steps ·
+          C checks · H help
+        </div>
+        <form id="say-form" class="row">
+          <input id="say" placeholder="Type what you'd say (e.g. “next step”)" />
+          <button type="submit">Say</button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>
