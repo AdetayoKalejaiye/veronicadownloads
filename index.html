@@ -9,8 +9,8 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a1218'/%3E%3Cpath d='M8 9l8 15 8-15' stroke='%235fd3f0' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
     />
-    <script type="module" crossorigin src="./assets/index-DGjAle9q.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-D0TdFBkx.css">
+    <script type="module" crossorigin src="./assets/index-DV_sS3Lk.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CUW9r-_G.css">
   </head>
   <body>
     <canvas id="view" aria-label="3D view of the design"></canvas>
@@ -89,6 +89,16 @@
 
       <p id="status" class="status" role="status"></p>
 
+      <section class="card" id="recordings" hidden>
+        <div class="label">Your recordings</div>
+        <ul id="recording-list" class="recordings"></ul>
+        <div class="dim small">
+          Saved videos also go to Downloads (on Quest: Files › Downloads). For a recording with
+          everything exactly as you saw it, Quest's own recorder works too: press the Meta button,
+          then Camera › Record video.
+        </div>
+      </section>
+
       <section class="card how" id="how">
         <div class="label">Hands-free</div>
         <ul>
@@ -104,9 +114,13 @@
             <b>Press</b> the buttons in front of you with a fingertip, or point at one and pinch
           </li>
           <li>
-            <b>Turn a palm up</b> for more (workshop, your room, size, guide); press with your other
-            hand
+            <b>Turn a palm toward you</b> and the buttons come to your hand; press them with your
+            other hand
           </li>
+          <li>
+            <b>Say</b> <i>“Record”</i> to film what you see, <i>“Stop recording”</i> to save it
+          </li>
+          <li><b>Talk</b> over the guide any time: she waits until you've finished</li>
           <li><b>Nod</b> for yes, <b>shake</b> for no, whenever it asks</li>
         </ul>
         <div class="dim small">
