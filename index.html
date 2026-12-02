@@ -9,7 +9,7 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a1218'/%3E%3Cpath d='M8 9l8 15 8-15' stroke='%235fd3f0' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
     />
-    <script type="module" crossorigin src="./assets/index-fYQYcLcR.js"></script>
+    <script type="module" crossorigin src="./assets/index-CyH-orOg.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-CUW9r-_G.css">
   </head>
   <body>
@@ -64,10 +64,26 @@
         </div>
       </section>
 
-      <div class="row tight">
+      <details class="card" id="recording-settings">
+        <summary>Recording</summary>
+        <label>Capture
+          <select id="recording-source">
+            <option value="room">Room + design + microphone (where supported)</option>
+            <option value="scene">Design + microphone (no room camera)</option>
+          </select>
+        </label>
+        <label>Video quality
+          <select id="recording-quality">
+            <option value="standard">720p · 30 fps</option>
+            <option value="light">480p · 24 fps · lighter on older headsets</option>
+          </select>
+        </label>
         <button id="recording-enable">Enable recording</button>
-        <span id="recording-permissions" class="dim small" role="status">Allow microphone and room cameras before entering mixed reality.</span>
-      </div>
+        <p id="recording-permissions" class="dim small" role="status">Allow microphone and room cameras before entering mixed reality.</p>
+        <p class="dim small">If this browser cannot capture the room, use Quest’s built-in recorder:
+          Meta menu → Camera → Record video, with Include Mic Audio enabled where available.
+          The website cannot start that recorder for you.</p>
+      </details>
 
       <details class="card" id="settings">
         <summary>Voice and sound</summary>
